@@ -80,3 +80,45 @@ export async function login(email: string, password: string): Promise<void> {
 export function getMe(): Promise<User> {
   return request<User>('/users/me', {}, true)
 }
+
+export type Task = {
+  id: number
+  title: string
+  description: string | null
+  completed: boolean
+}
+
+export function listTasks(): Promise<Task[]> {
+  return request<Task[]>('/tasks', {}, true)
+}
+
+export function createTask(title: string): Promise<Task> {
+  return request<Task>(
+    '/tasks',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title }),
+    },
+    true,
+  )
+}
+
+export function updateTask(
+  id: number,
+  changes: { title?: string; completed?: boolean },
+): Promise<Task> {
+  return request<Task>(
+    `/tasks/${id}`,
+    {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(changes),
+    },
+    true,
+  )
+}
+
+export function deleteTask(id: number): Promise<void> {
+  return request<void>(`/tasks/${id}`, { method: 'DELETE' }, true)
+}
