@@ -1,27 +1,46 @@
 import { useEffect, useState } from 'react'
-
-const API_URL = import.meta.env.VITE_API_URL as string
-
-type Health = { status: string }
+import { ApiError, clearToken, getMe, getToken } from './api'
+import type { User } from './api'
+import LoginForm from './LoginForm'
 
 function App() {
-  const [status, setStatus] = useState<string>('checking...')
+  const [loggedIn, setLoggedIn] = useState<boolean>(() => getToken() !== null)
+  const [user, setUser] = useState<User | null>(null)
   const [error, setError] = useState<string | null>(null)
 
+  function handleLogout() {
+    clearToken()
+    setUser(null)
+    setLoggedIn(false)
+  }
+
   useEffect(() => {
-    fetch(`${API_URL}/health`)
-      .then((response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`)
-        return response.json() as Promise<Health>
+    if (!loggedIn) return
+    getMe()
+      .then((me) => setUser(me))
+      .catch((err: unknown) => {
+        if (err instanceof ApiError && err.status === 401) {
+          clearToken()
+          setUser(null)
+          setLoggedIn(false)
+        } else {
+          setError('Could not load your account')
+        }
       })
-      .then((data) => setStatus(data.status))
-      .catch((err: Error) => setError(err.message))
-  }, [])
+  }, [loggedIn])
 
   return (
     <main>
       <h1>Task Tracker</h1>
-      {error ? <p>API error: {error}</p> : <p>API status: {status}</p>}
+      {!loggedIn ? (
+        <LoginForm onLoggedIn={() => setLoggedIn(true)} />
+      ) : (
+        <>
+          <p>{user ? `Logged in as ${user.email}` : 'Loading...'}</p>
+          {error && <p role="alert">{error}</p>}
+          <button onClick={handleLogout}>Log out</button>
+        </>
+      )}
     </main>
   )
 }
