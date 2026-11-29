@@ -1,7 +1,9 @@
 ![CI](https://github.com/ivemina/task-tracker-api/actions/workflows/ci.yml/badge.svg)
 
-**Live demo:** https://task-tracker-api-nmqs.onrender.com/docs 
-(Free hosting: the first request after inactivity can take about a minute, and the demo database expires after 30 days.)
+**Live demo:** https://task-tracker-api-tau.vercel.app
+**API docs:** https://task-tracker-api-nmqs.onrender.com/docs
+
+Free hosting: the first request after inactivity can take about a minute, and the demo database is temporary (it expires after 30 days).
 
 # Task Tracker API
 
@@ -20,10 +22,11 @@ I built this to learn backend engineering fundamentals: authentication, access c
 - Automated tests with pytest against a separate test database
 - Docker and Docker Compose setup
 - GitHub Actions runs the tests and builds the Docker image on every push
+- React and TypeScript client with login, task management and accessible focus states
 
 ## Tech stack
 
-Python 3.12, FastAPI, Pydantic, SQLAlchemy, PostgreSQL, Alembic, pytest, Docker, GitHub Actions
+Python 3.12, FastAPI, Pydantic, SQLAlchemy, PostgreSQL, Alembic, pytest, Docker, GitHub Actions, React, TypeScript, Vite, Vercel
 
 ## API overview
 
@@ -122,7 +125,9 @@ pytest -v
 
 ## Known limitations
 
-- No frontend. The API is used through the generated `/docs` page.
+- The login token is kept in sessionStorage (httpOnly cookies and refresh tokens are the upgrade).
+- No automated frontend tests.
+- The free database is temporary.
 - No rate limiting on login.
 - Access tokens expire after 30 minutes, and there are no refresh tokens.
 - CI doesn't yet test the migrations.
