@@ -89,71 +89,125 @@ export default function Tasks({ onUnauthorized }: Props) {
     }
   }
 
+  const doneCount = tasks.filter((t) => t.completed).length
+
   return (
     <section>
-      <h2>Your tasks</h2>
+      <h2 className="visually-hidden">Your tasks</h2>
 
-      <form onSubmit={handleAdd}>
+      {tasks.length > 0 && (
+        <div className="progress">
+          <p>
+            {doneCount} of {tasks.length} done
+          </p>
+          <div
+            className="bar"
+            role="progressbar"
+            aria-label="Tasks completed"
+            aria-valuemin={0}
+            aria-valuemax={tasks.length}
+            aria-valuenow={doneCount}
+          >
+            <span style={{ width: `${(doneCount / tasks.length) * 100}%` }} />
+          </div>
+        </div>
+      )}
+
+      <form className="add-form" onSubmit={handleAdd}>
         <input
+          className="text-input"
+          aria-label="New task title"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="New task"
+          placeholder="Add a task"
           maxLength={100}
           required
         />
-        <button type="submit">Add</button>
+        <button className="button" type="submit">
+          Add task
+        </button>
       </form>
 
-      {error && <p role="alert">{error}</p>}
-
-      {loading ? (
-        <p>Loading tasks...</p>
-      ) : tasks.length === 0 ? (
-        <p>No tasks yet.</p>
-      ) : (
-        <ul>
-          {tasks.map((task) => (
-            <li key={task.id}>
-              <input
-                type="checkbox"
-                checked={task.completed}
-                onChange={() => handleToggle(task)}
-                aria-label={`Mark "${task.title}" as done`}
-              />
-              {editingId === task.id ? (
-                <>
-                  <input
-                    value={editTitle}
-                    onChange={(e) => setEditTitle(e.target.value)}
-                    maxLength={100}
-                  />
-                  <button onClick={() => handleSaveEdit(task)}>Save</button>
-                  <button onClick={() => setEditingId(null)}>Cancel</button>
-                </>
-              ) : (
-                <>
-                  <span
-                    style={{
-                      textDecoration: task.completed ? 'line-through' : 'none',
-                    }}
-                  >
-                    {task.title}
-                  </span>
-                  <button
-                    onClick={() => {
-                      setEditingId(task.id)
-                      setEditTitle(task.title)
-                    }}
-                  >
-                    Edit
-                  </button>
-                  <button onClick={() => handleDelete(task)}>Delete</button>
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
       )}
+
+      <div className="panel">
+        {loading ? (
+          <p className="empty">Loading your tasks</p>
+        ) : tasks.length === 0 ? (
+          <p className="empty">Nothing to do yet. Add your first task above.</p>
+        ) : (
+          <ul className="task-list">
+            {tasks.map((task) => (
+              <li
+                key={task.id}
+                className={task.completed ? 'task is-done' : 'task'}
+              >
+                <input
+                  className="check"
+                  type="checkbox"
+                  checked={task.completed}
+                  onChange={() => handleToggle(task)}
+                  aria-label={`Mark "${task.title}" as done`}
+                />
+
+                {editingId === task.id ? (
+                  <form
+                    className="edit-form"
+                    onSubmit={(e) => {
+                      e.preventDefault()
+                      handleSaveEdit(task)
+                    }}
+                  >
+                    <input
+                      className="text-input"
+                      aria-label="Task title"
+                      value={editTitle}
+                      onChange={(e) => setEditTitle(e.target.value)}
+                      maxLength={100}
+                      autoFocus
+                    />
+                    <button className="button" type="submit">
+                      Save
+                    </button>
+                    <button
+                      className="link-button"
+                      type="button"
+                      onClick={() => setEditingId(null)}
+                    >
+                      Cancel
+                    </button>
+                  </form>
+                ) : (
+                  <div className="task-body">
+                    <span className="task-title">{task.title}</span>
+                    <div className="task-actions">
+                      <button
+                        className="link-button"
+                        onClick={() => {
+                          setEditingId(task.id)
+                          setEditTitle(task.title)
+                        }}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        className="link-button danger"
+                        onClick={() => handleDelete(task)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </section>
   )
 }

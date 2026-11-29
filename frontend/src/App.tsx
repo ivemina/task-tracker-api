@@ -29,17 +29,29 @@ function App() {
   }, [loggedIn, handleLogout])
 
   return (
-    <main>
-      <h1>Task Tracker</h1>
+    <main className="app">
+      <header className="topbar">
+        <h1>Task Tracker</h1>
+        {loggedIn && (
+          <div className="account">
+            <span>{user ? user.email : ''}</span>
+            <button className="link-button" onClick={handleLogout}>
+              Log out
+            </button>
+          </div>
+        )}
+      </header>
+
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
+
       {!loggedIn ? (
         <LoginForm onLoggedIn={() => setLoggedIn(true)} />
       ) : (
-        <>
-          <p>{user ? `Logged in as ${user.email}` : 'Loading...'}</p>
-          {error && <p role="alert">{error}</p>}
-          <button onClick={handleLogout}>Log out</button>
-          <Tasks onUnauthorized={handleLogout} />
-        </>
+        <Tasks onUnauthorized={handleLogout} />
       )}
     </main>
   )

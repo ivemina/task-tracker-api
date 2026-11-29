@@ -29,12 +29,13 @@ export default function LoginForm({ onLoggedIn }: Props) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="panel auth-form" onSubmit={handleSubmit}>
       <h2>{mode === 'login' ? 'Log in' : 'Create an account'}</h2>
 
-      <label>
+      <label className="field">
         Email
         <input
+          className="text-input"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -43,9 +44,10 @@ export default function LoginForm({ onLoggedIn }: Props) {
         />
       </label>
 
-      <label>
+      <label className="field">
         Password
         <input
+          className="text-input"
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -55,20 +57,27 @@ export default function LoginForm({ onLoggedIn }: Props) {
         />
       </label>
 
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <p className="error" role="alert">
+          {error}
+        </p>
+      )}
 
-      <button type="submit" disabled={busy}>
-        {busy ? 'Please wait...' : mode === 'login' ? 'Log in' : 'Register'}
+      <button className="button" type="submit" disabled={busy}>
+        {busy ? 'Please wait' : mode === 'login' ? 'Log in' : 'Create account'}
       </button>
 
       <button
+        className="link-button"
         type="button"
         onClick={() => {
           setMode(mode === 'login' ? 'register' : 'login')
           setError(null)
         }}
       >
-        {mode === 'login' ? 'Need an account? Register' : 'Have an account? Log in'}
+        {mode === 'login'
+          ? 'New here? Create an account'
+          : 'Already registered? Log in'}
       </button>
     </form>
   )
